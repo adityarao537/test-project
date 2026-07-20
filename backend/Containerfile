@@ -1,0 +1,25 @@
+FROM node:24-alpine AS build
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+COPY backend/package.json backend/package.json
+COPY frontend/package.json frontend/package.json
+RUN npm ci --omit=dev --workspace backend
+
+COPY backend/src backend/src
+COPY backend/test backend/test
+RUN npm test --workspace backend
+
+FROM node:24-alpine
+
+ENV NODE_ENV=production
+WORKDIR /app
+
+COPY --from=build /app/node_modules node_modules
+COPY --from=build /app/backend/package.json backend/package.json
+COPY --from=build /app/backend/src backend/src
+RUN mkdir -p /data && chown -R node:node /app /data
+
+USER node
+EXPOSE 3000
+CMD ["node", "backend/src/server.js"]
