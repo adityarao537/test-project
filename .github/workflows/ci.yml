@@ -41,7 +41,7 @@ jobs:
           podman build -f frontend/Containerfile -t hello-frontend:ci .
 
       - name: Set up kubectl
-        uses: azure/setup-kubectl@v4
+        uses: azure/setup-kubectl@v5
 
       - name: Validate Kubernetes manifests
         run: |
